@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>NO ESTÁS SOLO - ABYSS EDITION</title>
+<style>
+  html, body { margin: 0; padding: 0; background: black; color: #400; font-family: 'Courier New', monospace; height: 100%; overflow: hidden; }
+  #start { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; font-size: 18px; z-index: 100; background: black; cursor: pointer; color: #555; text-align: center; }
+  #game { padding: 25px; font-size: 17px; line-height: 1.5; position: relative; z-index: 10; max-width: 600px; margin: auto; }
+  .choice { margin-top: 18px; padding: 12px; border: 1px solid #200; text-align: center; cursor: pointer; color: #888; transition: 0.1s; background: rgba(10,0,0,0.5); }
+  .choice:hover { background: #300; color: #fff; border-color: #f00; }
+  
+  #entity { position: fixed; inset: 0; z-index: 5; opacity: 0; background-position: center; background-repeat: no-repeat; background-size: cover; pointer-events: none; filter: contrast(200%) brightness(0.5); }
+  
+  @keyframes extreme-shake {
+    0% { transform: translate(0,0) scale(1); filter: invert(0%); }
+    10% { transform: translate(-15px, 15px) scale(1.1); filter: invert(100%); }
+    20% { transform: translate(15px, -15px) scale(1.2); }
+    30% { transform: translate(-15px, -15px) scale(1.1); filter: invert(0%); }
+    100% { transform: translate(0,0) scale(1.5); }
+  }
+  .screamer-active { animation: extreme-shake 0.05s infinite; }
+  
+  #glitch-overlay { position: fixed; inset: 0; background: url('https://media.giphy.com/media/oEI9uWUicLmr6/giphy.gif'); opacity: 0; z-index: 90; pointer-events: none; mix-blend-mode: difference; }
+</style>
+</head>
+<body>
+
+<div id="start">ESTE ARCHIVO CONTIENE ACTIVIDAD PARANORMAL.<br>[ TOCA PARA LIBERAR ]</div>
+<div id="game"></div>
+<div id="entity"></div>
+<div id="glitch-overlay"></div>
+
+<audio id="amb" loop><source src="https://cdn.pixabay.com/audio/2022/02/15/audio_7314781442.mp3"></audio>
+<audio id="scream"><source src="https://cdn.pixabay.com/audio/2022/03/10/audio_c89012f5a8.mp3"></audio>
+<audio id="whisper"><source src="https://cdn.pixabay.com/audio/2021/11/04/audio_983794b611.mp3"></audio>
+
+<script>
+const game = document.getElementById("game");
+const entity = document.getElementById("entity");
+const start = document.getElementById("start");
+const amb = document.getElementById("amb");
+const scream = document.getElementById("scream");
+const whisper = document.getElementById("whisper");
+const glitch = document.getElementById("glitch-overlay");
+
+let paranoia = 0;
+
+// Diseño del monstruo más turbio (Ojos desalineados, boca cosida, forma orgánica)
+const turbioSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="black"/>
+  <path d="M30 40 Q50 10 90 40 T170 30" fill="none" stroke="#100" stroke-width="10"/>
+  <circle cx="60" cy="70" r="15" fill="#eee" opacity="0.6"/>
+  <circle cx="130" cy="110" r="25" fill="#eee" opacity="0.6"/>
+  <circle cx="62" cy="72" r="5" fill="black"/>
+  <circle cx="128" cy="108" r="8" fill="red">
+    <animate attributeName="r" values="5;10;5" dur="0.1s" repeatCount="indefinite" />
+  </circle>
+  <path d="M40 160 Q100 120 160 160" stroke="#f00" stroke-width="1" fill="none"/>
+  <path d="M50 140 L50 170 M70 135 L70 165 M90 130 L90 160 M110 135 L110 165 M130 140 L130 170" stroke="#444" stroke-width="2"/>
+</svg>`;
+
+function initEntity() { entity.style.backgroundImage = `url('data:image/svg+xml;utf8,${encodeURIComponent(turbioSVG)}')`; }
+
+function type(t, cb) {
+  game.innerHTML = "";
+  let i = 0;
+  let s = setInterval(() => {
+    game.innerHTML += t[i++];
+    if (i >= t.length) { clearInterval(s); cb && setTimeout(cb, 500); }
+  }, 40);
+}
+
+function choice(options) {
+  let container = document.createElement("div");
+  options.forEach(opt => {
+    let d = document.createElement("div");
+    d.className = "choice";
+    d.textContent = opt.txt;
+    d.onclick = () => { paranoia += opt.p; container.remove(); opt.fn(); };
+    container.appendChild(d);
+  });
+  game.appendChild(container);
+}
+
+// --- NARRATIVA LARGA (15 ESCENAS) ---
+
+function inicio() {
+  const h = new Date().getHours();
+  const m = new Date().getMinutes().toString().padStart(2, '0');
+  let msg = (h >= 23 || h < 7) ? `Son las ${h}:${m}. Deberías estar durmiendo.` : `Son las ${h}:${m}. Estás despierto, perfecto.`;
+  type(msg + " Sientes que el aire de la habitación se ha vuelto espeso, ¿verdad?", () => {
+    choice([{ txt: "Sí, me cuesta respirar", p: 1, fn: s2 }, { txt: "No, solo es el calor", p: -1, fn: s2 }]);
+  });
+}
+
+function s2() {
+  type("Escuchas un crujido. No es madera. Es como si alguien estuviera estirando piel seca.", () => {
+    choice([{ txt: "¿Quién anda ahí?", p: 1, fn: s3 }, { txt: "Ignorar y seguir", p: -1, fn: s3 }]);
+  });
+}
+
+function s3() {
+  entity.style.opacity = "0.05";
+  type("Un olor a azufre y carne rancia inunda el lugar. Tus instintos te dicen que salgas de aquí.", () => {
+    choice([{ txt: "Revisar el pasillo", p: 1, fn: s4 }, { txt: "Cerrar la puerta con llave", p: 0, fn: s4 }]);
+  });
+}
+
+function s4() {
+  type("El pomo de la puerta está helado. Al tocarlo, escuchas una risa ahogada bajo tu cama.", () => {
+    whisper.play();
+    choice([{ txt: "Mirar bajo la cama", p: 2, fn: s5 }, { txt: "Subirse a la cama y taparse", p: 1, fn: s5 }]);
+  });
+}
+
+function s5() {
+  entity.style.opacity = "0.15";
+  type("No hay nada... pero las sábanas se sienten húmedas. Algo ha estado aquí sentado.", () => {
+    choice([{ txt: "Encender la linterna", p: 1, fn: s6 }, { txt: "Quedarse a oscuras", p: -1, fn: s6 }]);
+  });
+}
+
+function s6() {
+  type("La luz parpadea. Ves una huella de mano con seis dedos en la pared. Aún está fresca.", () => {
+    if(navigator.vibrate) navigator.vibrate(100);
+    choice([{ txt: "Limpiar la huella", p: 1, fn: s7 }, { txt: "Retroceder asustado", p: 2, fn: s7 }]);
+  });
+}
+
+function s7() {
+  entity.style.opacity = "0.25";
+  type("Una voz en tu nuca dice: '¿Por qué me buscas si no quieres encontrarme?'", () => {
+    choice([{ txt: "Darse la vuelta", p: 2, fn: s8 }, { txt: "Cerrar los ojos", p: -1, fn: s8 }]);
+  });
+}
+
+function s8() {
+  type("Sientes unos dedos largos y huesudos rozando tu cuello. La presión aumenta.", () => {
+    choice([{ txt: "Forcejear", p: 1, fn: s9 }, { txt: "Quedarse paralizado", p: 2, fn: s9 }]);
+  });
+}
+
+function s9() {
+  entity.style.opacity = "0.4";
+  type("El reflejo de la pantalla muestra una figura alta, sin mandíbula, justo detrás de ti.", () => {
+    choice([{ txt: "Gritar", p: 2, fn: s10 }, { txt: "Mantener el silencio", p: -2, fn: s10 }]);
+  });
+}
+
+function s10() {
+  type("La figura se inclina. Sus ojos rojos están a centímetros de tus oídos. 'Ya es hora'.", () => {
+    choice([
+      { txt: "Aceptar tu destino", p: 3, fn: finalCheck },
+      { txt: "Pelear por tu alma", p: -3, fn: finalCheck },
+      { txt: "Correr hacia la ventana", p: 1, fn: finalCheck }
+    ]);
+  });
+}
+
+function finalCheck() {
+  if (paranoia >= 6) fMiedo();
+  else if (paranoia <= -3) fValiente();
+  else fEterno();
+}
+
+function fMiedo() {
+  type("Tus gritos son música para lo que viene ahora...", () => {
+    setTimeout(() => {
+      scream.volume = 1.0; scream.play();
+      glitch.style.opacity = "1";
+      document.body.classList.add("screamer-active");
+      entity.style.opacity = "1";
+      entity.style.filter = "invert(100%) contrast(1000%) brightness(1.5)";
+      game.innerHTML = "<h1 style='color:white; font-size:80px; text-align:center;'>ESTÁS CONMIGO</h1>";
+      if(navigator.vibrate) navigator.vibrate([1000, 50, 1000, 50, 1000]);
+    }, 1500);
+  });
+}
+
+function fValiente() {
+  type("Tu voluntad es indigesta. Me iré, pero te observaré desde cada espejo que cruces.", () => {
+    setTimeout(() => {
+      document.body.style.background = "#100";
+      game.innerHTML = "<h1 style='color:white; text-align:center;'>FINAL: EL DESAFIANTE</h1>";
+    }, 2000);
+  });
+}
+
+function fEterno() {
+  type("No escapaste. Solo retrasaste lo inevitable. Ahora vivo en tus pensamientos.", () => {
+    setTimeout(() => {
+      document.body.style.filter = "grayscale(100%) contrast(200%) blur(2px)";
+      entity.style.opacity = "0.6";
+      game.innerHTML = "<h1 style='color:black; text-align:center;'>FINAL: PARANOIA CRÓNICA</h1>";
+    }, 2000);
+  });
+}
+
+start.onclick = () => {
+  start.style.display = "none";
+  amb.play();
+  initEntity();
+  inicio();
+};
+</script>
+</body>
+</html>
